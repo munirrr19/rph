@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رانچڠن ڤڠاجرن هارين</title>
+<style>
+:root{--ink:#1b1b1b;--line:#8a8a8a;--grey:#c9c9c9;--acc:#0f5a46}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;background:#e9e9e4;color:var(--ink)}
+.app{display:flex;gap:16px;padding:16px;align-items:flex-start}
+.panel{width:430px;flex:none;background:#fff;border-radius:10px;padding:14px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;font-size:15px}
+.panel h2{margin:0 0 8px;font-size:19px;color:var(--acc)}
+.panel label{display:block;font-size:13px;margin:6px 0 2px;color:#444}
+.panel input,.panel select,.panel textarea{width:100%;font:inherit;font-size:14px;padding:4px 6px;border:1px solid #bbb;border-radius:5px}
+.panel textarea{height:54px;resize:vertical}
+.row{display:flex;gap:6px}.row>*{flex:1}
+details{border:1px solid #ddd;border-radius:7px;margin:8px 0;padding:4px 8px}
+summary{cursor:pointer;font-weight:700;padding:3px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cols h4{margin:6px 0 0;font-size:14px;color:var(--acc)}
+button{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:7px;padding:8px 14px;cursor:pointer;width:100%;margin-top:10px;font-size:16px}
+.sheet{width:210mm;height:297mm;background:#fff;padding:9mm 9mm 7mm;flex:none;box-shadow:0 2px 12px #0003;display:flex;flex-direction:column;font-size:10.5pt}
+.title{text-align:center;font-weight:700;font-size:17pt;margin:0 0 1mm}
+.meta{display:flex;justify-content:space-between;margin-bottom:2mm;font-size:11pt}
+.meta b{font-weight:700}
+.slot{display:grid;grid-template-columns:24mm 1fr 1fr;border:.3mm solid var(--line);margin-bottom:2mm;flex:1;min-height:0;grid-template-rows:6.5mm 12mm 15mm 1fr 12mm}
+.slot>div{border-bottom:.25mm solid var(--line);border-inline-start:.25mm solid var(--line);padding:0 1.5mm;overflow:hidden;line-height:5mm;font-size:10pt}
+.slot>.h{background:var(--grey);font-size:9pt;font-weight:700;line-height:6.5mm;white-space:nowrap}
+.slot>.l{font-size:8.5pt;font-weight:700;border-inline-start:0;display:flex;align-items:center;line-height:4mm}
+.slot>.c{white-space:pre-line;background:linear-gradient(transparent 4.8mm,#999 4.8mm) 0 0/100% 5mm}
+.slot>:nth-last-child(-n+3){border-bottom:0}
+.slot>.c.r{border-bottom:0}
+@media(max-width:1000px){.app{flex-direction:column}.panel{width:100%;position:static;max-height:none}.sheet{transform-origin:top right}}
+@media print{
+ @page{size:A4 portrait;margin:0}
+ body{background:#fff}.app{display:block;padding:0}.panel{display:none}
+ .sheet{box-shadow:none;margin:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+ <form class="panel" id="f" onsubmit="return false">
+  <h2>رانچڠن ڤڠاجرن هارين</h2>
+  <label>تاريخ</label>
+  <div class="row"><select id="d"></select><select id="m"></select><select id="y"></select></div>
+  <div class="row">
+   <div><label>برسامأن</label><input id="hj"></div>
+   <div><label>ميڠڬو</label><select id="wk"></select></div>
+   <div><label>تعديل الهجري</label><select id="ha"><option value="-1">-1</option><option value="0" selected>0</option><option value="1">+1</option></select></div>
+  </div>
+    <div id="slots"></div>
+  <div class="row"><button type="button" id="bs">حفظ في Sheet</button><button type="button" id="bl">تحميل</button></div>
+  <div id="st" style="font-size:13px;margin-top:6px;color:#555"></div>
+  <button type="button" onclick="print()">طباعة / حفظ PDF</button>
+ </form>
+ <div class="sheet" id="sheet"></div>
+</div>
+
+<datalist id="dl-act"><option>عرض المعلم وشرحه مع مناقشة الطلاب</option><option>عصف ذهني وحوار</option><option>قراءة النص وتحليله</option><option>عمل جماعي في مجموعات</option><option>أسئلة وأجوبة (تقويم شفوي)</option><option>تلخيص الدرس على السبورة</option></datalist>
+<datalist id="dl-ref"><option>أتقن الطلاب الموضوع</option><option>أتقن معظم الطلاب الموضوع</option><option>يحتاج بعض الطلاب إلى تقوية</option><option>يُعاد الدرس في الحصة القادمة</option></datalist>
+
+<script>const TOPICS=[
+["التوحيد كما أتى به القرآن الكريم",[["تمهيد: بيان ما دعا إليه القرآن",3],["منهج القرآن في دعوته إلى التوحيد",3]]],
+["نشأة علم الكلام",[["نشأة علم الكلام",5],["الأسباب الداخلية",5],["الأسباب الخارجية",5]]],
+["نشأة الفرق الإسلامية",[["نشأة الفرق الإسلامية",6],["المعتزلة",6],["طريقة المعتزلة في البحث",7],["مبادئ المعتزلة",7],["أهل السنة",7],["طريقة أهل السنة في البحث",8],["مبادئ أهل السنة",8],["التعريف بإمام المعتزلة: واصل بن عطاء",9],["إمام الأشاعرة: أبو الحسن الأشعري",9],["إمام الماتريدية: أبو منصور الماتريدي",10],["أسباب معاداة الفقهاء والمحدثين وأهل السنة للمعتزلة",11]]],
+["مقدمة في مبادئ علم التوحيد",[["مقدمة في مبادئ علم التوحيد: التعريف",11],["فائدة علم التوحيد وثمرته",12]]],
+["مبحث الحكم",[["مبحث الحكم: الحكم الشرعي",13],["الحكم العادي",13],["الحكم العقلي",13],["مبحث الواجب والمستحيل والجائز",14]]],
+["مباحث المعرفة",[["مباحث المعرفة: ما المطلوب معرفته بالنسبة لله تعالى",14],["حكم المعرفة",15],["الدليل على وجوب المعرفة",15],["وجوب المعرفة: أصول أو فروع؟",15],["من تجب عليه المعرفة؟ (التكليف)",16],["طريق وجوب المعرفة: رأي الأشاعرة",16],["رأي المعتزلة",17],["رأي الماتريدية",17],["المختار من هذه المذاهب وما يترتب على الخلاف",18],["أول الواجبات على المكلف",19],["طريق الوصول إلى المعرفة",19]]],
+["مبحث النظر والتقليد",[["مبحث النظر: حكمه",20],["طريق وجوب النظر",21],["التقليد: التعريف والحكم",22],["حكم إيمان المقلد في التوحيد",24]]],
+["مبحث الإيمان",[["مبحث الإيمان: مذاهب العلماء الثلاثة",24],["مذهب جمهور الأشاعرة والماتريدية",25],["صلة النطق والعمل بالإيمان",25],["الدليل على أن الإيمان هو التصديق",26],["مذهب أبي حنيفة ومن معه",26],["مذهب الخوارج والمعتزلة والفقهاء مع المحدثين",27]]],
+["مبحث الإسلام",[["مبحث الإسلام",27],["علاقة الإسلام بالإيمان",28],["المعاني التي وردت للإيمان والإسلام في الشرع",28]]],
+["مبحث زيادة الإيمان ونقصه",[["مبحث زيادة الإيمان ونقصه: الأقسام الثلاثة",29],["مذاهب العلماء في زيادة الإيمان ونقصه",30],["ترجيح زيادة الإيمان ونقصه",31]]],
+["مبحث حدوث العالم",[["مبحث حدوث العالم: دليل حدوث الأعراض",32],["دليل حدوث الجواهر",33],["أسئلة تشمل موضوعات المقرر",33]]]
+];
+
+// ===== الإعداد: ألصق رابط Apps Script والرمز هنا (اتركهما فارغين للعمل دون اتصال) =====
+const API='https://script.google.com/macros/s/AKfycbxFWjfxw0h8306th2NRCc9yOPCDP3NqW_u7_IYQn4MxE6O2gNM8Kvl1MS7Y-3ZcYk7V/exec';
+// الرمز لا يُكتب في الملف (الصفحة عامة): يُطلب مرة واحدة ويُحفظ في هذا المتصفح
+let TOKEN=localStorage.getItem('rph_token')||'';
+if(API&&!TOKEN){TOKEN=(prompt('أدخل رمز الوصول (Token) لـ Google Sheet')||'').trim();if(TOKEN)localStorage.setItem('rph_token',TOKEN)}
+// ======================================================================================
+const MONTHS=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const $=id=>document.getElementById(id);
+const dots='..........';
+const opt=(v,t)=>`<option value="${v}">${t}</option>`;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let ROWS=TOPICS.flatMap(([g,a])=>a.map(([t,p])=>({sub:'التوحيد',grp:g,title:t,page:p})));
+const subs=()=>[...new Set(ROWS.map(r=>r.sub))];
+function topicOpts(sub){
+ const gs=new Map();ROWS.filter(r=>r.sub===sub).forEach(r=>{if(!gs.has(r.grp))gs.set(r.grp,[]);gs.get(r.grp).push(r)});
+ return '<option value="">— اختر الموضوع —</option>'+[...gs].map(([g,a])=>`<optgroup label="${esc(g)}">`+a.map(r=>opt(esc(r.title)+'|'+(r.page??''),esc(r.title)+(r.page?` (ص ${r.page})`:''))).join('')+'</optgroup>').join('');
+}
+const CLS=['١ تجويدي','٢ تجويدي','١ عالية','٢ عالية','٣ عالية','تمهيدي شبرا'].flatMap(k=>['١','٢'].map(n=>`${k} ${n}`));
+const TIMES=['7:30 – 8:30','8:30 – 9:00','9:00 – 9:30','9:30 – 10:00','10:00 – 10:30','10:30 – 11:00','11:00 – 11:30','11:30 – 12:00','12:00 – 12:30','12:30 – 1:00','1:00 – 1:30','1:30 – 2:00','2:00 – 2:30'];
+const clsOpts='<option value="">—</option>'+CLS.map(x=>opt(x,x)).join(''),timeOpts='<option value="">—</option>'+TIMES.map(x=>opt(x,x)).join('');
+$('wk').innerHTML='<option value="">—</option>'+Array.from({length:52},(_,i)=>opt(i+1,i+1)).join('');
+const setStatus=t=>$('st').textContent=t;
+
+// date dropdowns
+const now=new Date();
+$('d').innerHTML=Array.from({length:31},(_,i)=>opt(i+1,i+1)).join('');
+$('m').innerHTML=MONTHS.map((n,i)=>opt(i+1,n)).join('');
+$('y').innerHTML=[2026,2027,2028].map(y=>opt(y,y)).join('');
+$('d').value=now.getDate();$('m').value=now.getMonth()+1;$('y').value=now.getFullYear();
+
+function buildForm(){
+ const sOpts='<option value="">—</option><option>القرآن</option>'+subs().map(x=>`<option>${esc(x)}</option>`).join('');
+ const t0=topicOpts(subs()[0]);
+ $('slots').innerHTML=[1,2,3,4].map(s=>`<details ${s==1?'open':''}><summary>الحصة ${s}</summary><div class="cols">`+['أ','ب'].map((c,ci)=>`
+ <div data-s="${s-1}" data-c="${ci}"><h4>الفصل ${c}</h4>
+ <label>مات ڤلاجرن</label><select name="sub">${sOpts}</select>
+ <label>تيڠكتن</label><select name="cls">${clsOpts}</select>
+ <label>ماس</label><select name="time">${timeOpts}</select>
+ <div class="q" hidden><label>النوع</label><select name="qt"><option>تسميع المقرر اليومي</option><option>مراجعة الحفظ الجديد</option></select>
+ <label>رقم الصفحة (المصحف)</label><select name="qp"><option value="">—</option>${Array.from({length:604},(_,i)=>opt(i+1,i+1)).join('')}</select></div>
+ <div class="t" hidden><label>توبيك</label><select name="topic">${t0}</select>
+ <label>اوبجيكتيف</label><textarea name="obj"></textarea>
+ <label>اكتيۏيتي / ستراتيجي</label><input name="act" list="dl-act">
+ <label>إيمڤق / ريفلكسي</label><input name="ref" list="dl-ref"></div></div>`).join('')+`</div></details>`).join('');
+}
+function onSub(div){
+ const v=div.querySelector('[name=sub]').value;
+ div.querySelector('.q').hidden=v!=='القرآن';
+ div.querySelector('.t').hidden=!v||v==='القرآن';
+ if(v&&v!=='القرآن'){div.querySelector('[name=topic]').innerHTML=topicOpts(v);div.querySelector('[name=obj]').value=''}
+}
+
+const weekday=(y,m,d)=>new Date(y,m-1,d).toLocaleDateString('ar-u-nu-latn',{weekday:'long'});
+const hijri=(y,m,d)=>new Date(y,m-1,d+ +$('ha').value).toLocaleDateString('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'});
+function syncDate(){const y=+$('y').value,m=+$('m').value,d=+$('d').value;$('hj').value=hijri(y,m,d)}
+
+function col(div){
+ const g=n=>div.querySelector(`[name=${n}]`);
+ const sub=g('sub').value,base={sub,cls:g('cls').value,time:g('time').value};
+ if(!sub)return{...base,topic:'',obj:'',act:'',ref:''};
+ if(sub==='القرآن'){const p=g('qp').value,rev=g('qt').value.startsWith('مراجعة');
+  return{...base,topic:rev?'مراجعة الحفظ الجديد'+(p?` (ص ${p})`:''):`تسميع المقرر اليومي${p?' '+p:''}`,
+   obj:rev?'أن يراجع الطالب الحفظ الجديد':'أن يصحح الطالب قراءة المقرر بإتقان\nأن يقرأ قراءة جيدة',
+   act:rev?'مراجعة جماعية وفردية أمام المعلم':'أن يسمّع الطالب المقرر أمام المعلم',
+   ref:rev?'أتقن معظم الطلاب':'أتقن الطلاب التسميع'}}
+ const [t,p]=g('topic').value.split('|');
+ return{...base,topic:t?(p?`${t} (الكتاب ص ${p})`:t):'',obj:g('obj').value,act:g('act').value,ref:g('ref').value}
+}
+function render(){
+ const y=+$('y').value,m=+$('m').value,d=+$('d').value;
+ let h=`<div class="title">رانچڠن ڤڠاجرن هارين</div>
+ <div class="meta"><span><b>هاري:</b> ${weekday(y,m,d)}</span><span><b>تاريخ:</b> ${d}/${m}/${y}</span><span><b>برسامأن:</b> ${esc($('hj').value)||dots}</span><span><b>ميڠڬو:</b> ${esc($('wk').value)||dots}</span></div>`;
+ for(let s=0;s<4;s++){
+  const cs=[0,1].map(c=>col(document.querySelector(`[data-s="${s}"][data-c="${c}"]`)));
+  const used=c=>c.topic||c.cls;
+  h+=`<div class="slot">`
+   +`<div class="h" style="background:none"></div>`
+   +cs.map(c=>`<div class="h"><b>تيڠكتن:</b> ${esc(c.cls)||dots} &nbsp;<b>مات ڤلاجرن:</b> ${used(c)?esc(c.sub):dots} &nbsp;<b>ماس:</b> ${esc(c.time)||dots}</div>`).join('')
+   +`<div class="l">توبيك / ستندرد كاندوڠن</div>`+cs.map(c=>`<div class="c">${esc(c.topic)}</div>`).join('')
+   +`<div class="l">اوبجيكتيف /<br>ستندرد ڤمبلاجرن</div>`+cs.map(c=>`<div class="c">${esc(c.obj)}</div>`).join('')
+   +`<div class="l">اكتيۏيتي /<br>ستراتيجي</div>`+cs.map(c=>`<div class="c">${esc(c.act)}</div>`).join('')
+   +`<div class="l">إيمڤق / ريفلكسي</div>`+cs.map(c=>`<div class="c r">${esc(c.ref)}</div>`).join('')
+   +`</div>`;
+ }
+ $('sheet').innerHTML=h;
+}
+
+// ===== حفظ / تحميل (Google Sheets عبر Apps Script) =====
+const dateKey=()=>`${$('y').value}-${$('m').value}-${$('d').value}`;
+const NAMES=['sub','cls','time','qt','qp','topic','obj','act','ref'];
+function getState(){
+ return{wk:$('wk').value,hj:$('hj').value,cols:[...document.querySelectorAll('[data-s]')].map(div=>Object.fromEntries(NAMES.map(n=>[n,div.querySelector(`[name=${n}]`).value])))};
+}
+function setState(st){
+ $('wk').value=st.wk||'';$('hj').value=st.hj||'';
+ document.querySelectorAll('[data-s]').forEach((div,i)=>{
+  const c=st.cols[i]||{};
+  div.querySelector('[name=sub]').value=c.sub||'';onSub(div);
+  NAMES.forEach(n=>{if(n!=='sub')div.querySelector(`[name=${n}]`).value=c[n]??''});
+ });
+ render();
+}
+async function api(q,body){
+ if(!API)throw new Error('لم يُضبط API');
+ const r=body?await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:TOKEN,...body})})
+             :await fetch(`${API}?token=${encodeURIComponent(TOKEN)}&${q}`);
+ const j=await r.json();if(j.error)throw new Error(j.error);return j;
+}
+async function save(){
+ try{setStatus('جارٍ الحفظ…');await api(0,{action:'save',date:dateKey(),data:getState()});setStatus('تم الحفظ ✓ '+dateKey())}
+ catch(e){setStatus('تعذّر الحفظ: '+e.message)}
+}
+async function load(silent){
+ try{setStatus('جارٍ التحميل…');const j=await api(`action=load&date=${dateKey()}`);
+  if(j.data){setState(j.data);setStatus('تم التحميل ✓ '+dateKey())}else setStatus(silent?'لا توجد خطة محفوظة لهذا اليوم':'لا توجد خطة محفوظة لهذا اليوم')}
+ catch(e){setStatus('تعذّر التحميل: '+e.message)}
+}
+async function loadTopics(){
+ try{const j=await api('action=topics');
+  if(j.rows&&j.rows.length){ROWS=j.rows;buildForm();render();setStatus(`تم تحميل ${j.rows.length} موضوعًا من Sheet`)}}
+ catch(e){setStatus('المواضيع المدمجة قيد الاستخدام ('+e.message+')')}
+}
+
+$('f').addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='d'||t.id==='m'||t.id==='y'||t.id==='ha'){syncDate();if(API&&t.id!=='ha')load(true)}
+ if(t.name==='sub')onSub(t.closest('[data-s]'));
+ if(t.name==='topic'){const [n]=t.value.split('|');t.parentElement.querySelector('[name=obj]').value=n?`أن يشرح الطالب موضوع «${n}»`:''}
+ render();
+});
+$('bs').onclick=save;$('bl').onclick=()=>load(false);
+buildForm();syncDate();render();
+if(API){loadTopics().then(()=>load(true))}else setStatus('وضع دون اتصال (لم يُضبط API)');
+</script>
+</body>
+</html>
