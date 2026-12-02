@@ -24,11 +24,11 @@ button{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:7px;
 .title{text-align:center;font-weight:700;font-size:17pt;margin:0 0 1mm}
 .meta{display:flex;justify-content:space-between;margin-bottom:2mm;font-size:11pt}
 .meta b{font-weight:700}
-.slot{display:grid;grid-template-columns:24mm 1fr 1fr;border:.3mm solid var(--line);margin-bottom:2mm;flex:1;min-height:0;grid-template-rows:6.5mm 12mm 15mm 1fr 12mm}
+.slot{display:grid;grid-template-columns:24mm 1fr 1fr;border:.3mm solid var(--line);margin-bottom:2mm;flex:1;min-height:0;grid-template-rows:6.5mm 10mm 15mm 1fr 10mm}
 .slot>div{border-bottom:.25mm solid var(--line);border-inline-start:.25mm solid var(--line);padding:0 1.5mm;overflow:hidden;line-height:5mm;font-size:10pt}
 .slot>.h{background:var(--grey);font-size:9pt;font-weight:700;line-height:6.5mm;white-space:nowrap}
 .slot>.l{font-size:8.5pt;font-weight:700;border-inline-start:0;display:flex;align-items:center;line-height:4mm}
-.slot>.c{white-space:pre-line;background:linear-gradient(transparent 4.8mm,#999 4.8mm) 0 0/100% 5mm}
+.slot>.c{white-space:pre-line;font-size:9.5pt;background:linear-gradient(transparent 4.8mm,#999 4.8mm) 0 0/100% 5mm}
 .slot>:nth-last-child(-n+3){border-bottom:0}
 .slot>.c.r{border-bottom:0}
 @media(max-width:1000px){.app{flex-direction:column}.panel{width:100%;position:static;max-height:none}.sheet{transform-origin:top right}}
@@ -46,9 +46,9 @@ button{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:7px;
 </style>
 </head>
 <body>
-<div id="login" hidden><div class="lbox"><h2>رانچڠن ڤڠاجرن هارين</h2><p>تسجيل الدخول بالبريد المسجّل</p>
- <input id="lem" type="email" placeholder="البريد الإلكتروني" autocomplete="email"><button type="button" id="lsend">إرسال الرمز</button>
- <div id="lstep2" hidden><input id="lcode" inputmode="numeric" maxlength="6" placeholder="الرمز (6 أرقام)" autocomplete="one-time-code"><button type="button" id="lgo">دخول</button></div>
+<div id="login" hidden><div class="lbox"><h2>رانچڠن ڤڠاجرن هارين</h2><p>ماسوق دڠن ايميل برداوتر</p>
+ <input id="lem" type="email" placeholder="ايميل" autocomplete="email"><button type="button" id="lsend">هنتر كود</button>
+ <div id="lstep2" hidden><input id="lcode" inputmode="numeric" maxlength="6" placeholder="كود (٦ دݢيت)" autocomplete="one-time-code"><button type="button" id="lgo">ماسوق</button></div>
  <div id="lmsg"></div></div></div>
 <div class="app">
  <form class="panel" id="f" onsubmit="return false">
@@ -58,13 +58,13 @@ button{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:7px;
   <div class="row">
    <div><label>برسامأن</label><input id="hj"></div>
    <div><label>ميڠڬو</label><select id="wk"></select></div>
-   <div><label>تعديل الهجري</label><select id="ha"><option value="-1">-1</option><option value="0" selected>0</option><option value="1">+1</option></select></div>
+   <div><label>ڤلاراسن هجري</label><select id="ha"><option value="-1">-1</option><option value="0" selected>0</option><option value="1">+1</option></select></div>
   </div>
     <div id="slots"></div>
-  <div class="row"><button type="button" id="bs">حفظ في Sheet</button><button type="button" id="bl">تحميل</button></div>
-  <div style="font-size:13px;margin-top:6px"><span id="who"></span> <a href="#" id="lout">خروج</a></div>
+  <div class="row"><button type="button" id="bs">سيمڤن دالم Sheet</button><button type="button" id="bl">موات سمولا</button></div>
+  <div style="font-size:13px;margin-top:6px"><span id="who"></span> <a href="#" id="lout">کلوار</a></div>
   <div id="st" style="font-size:13px;margin-top:6px;color:#555"></div>
-  <button type="button" onclick="print()">طباعة / حفظ PDF</button>
+  <button type="button" onclick="print()">چيتق / سيمڤن PDF</button>
  </form>
  <div class="sheet" id="sheet"></div>
 </div>
@@ -93,18 +93,19 @@ let SES=JSON.parse(localStorage.getItem('rph_ses')||'null'); // {token,email}
 // ======================================================================================
 // أنواع حصص القرآن: [النوع، الهدف، النشاط، الأثر] والأول هو الافتراضي
 const QTYPES=[
-["تسميع المقرر اليومي","أن يصحح الطالب قراءة المقرر بإتقان\nأن يقرأ قراءة جيدة","أن يسمّع الطالب المقرر أمام المعلم","أتقن الطلاب التسميع"],
-["مراجعة الحفظ الجديد","أن يراجع الطالب الحفظ الجديد","مراجعة جماعية وفردية أمام المعلم","أتقن معظم الطلاب"],
-["مراجعة الحفظ القديم","أن يراجع الطالب ما حفظه سابقًا بإتقان","مراجعة فردية وتبادل التسميع بين الطلاب","تذكّر الطلاب المحفوظ"],
-["تلقّي المقرر الجديد","أن يتلقى الطالب المقرر الجديد من المعلم\nأن يقرأه قراءة صحيحة","قراءة المعلم وترديد الطلاب خلفه","أتقن الطلاب القراءة"],
-["حفظ المقرر الجديد","أن يحفظ الطالب المقرر الجديد حفظًا متقنًا","تكرار الآيات جماعيًّا ثم فرديًّا","حفظ معظم الطلاب المقرر"],
-["تصحيح التلاوة","أن يصحح الطالب أخطاءه في التلاوة\nأن يقرأ قراءة مجوّدة","قراءة فردية مع تصويب المعلم","تحسّنت تلاوة الطلاب"],
-["تطبيق أحكام التجويد","أن يطبّق الطالب أحكام التجويد في المقرر\nأن يستخرج الأحكام من الآيات","استخراج الأحكام وتطبيقها على الآيات","أتقن معظم الطلاب التطبيق"],
-["مخارج الحروف وصفاتها","أن ينطق الطالب الحروف من مخارجها الصحيحة","نطق الحروف مع التدريب الفردي","أتقن الطلاب المخارج"],
-["الوقف والابتداء","أن يلتزم الطالب بالوقف والابتداء الصحيحين","قراءة النص مع بيان مواضع الوقف","التزم الطلاب بمواضع الوقف"],
-["تسميع جماعي","أن يسمّع الطالب المقرر بثقة\nأن يتقن قراءته","تسميع الطلاب بالتناوب في مجموعات","أتقن الطلاب التسميع"],
-["اختبار الحفظ","أن يختبر الطالب مستوى حفظه","اختبار شفوي فردي أمام المعلم","نجح معظم الطلاب في الاختبار"],
-["تلاوة وتدبّر","أن يتدبر الطالب معاني الآيات المقررة","تلاوة الآيات ثم بيان معانيها بإيجاز","فهم الطلاب معاني الآيات"]];
+["تسميع المقرر اليومي","أن يصحح الطالب قراءة المقرر بإتقان\nأن يقرأ قراءة جيدة","١- يمهّد المعلم بتلاوة نموذجية للمقرر\n٢- يسمّع الطالب المقرر أمام المعلم\n٣- يصوّب المعلم الأخطاء ويعيد الطالب القراءة\n٤- يقيّم المعلم التسميع ويسجّل الدرجات","أتقن الطلاب التسميع"],
+["مراجعة الحفظ الجديد","أن يراجع الطالب الحفظ الجديد","١- يبدأ المعلم بمراجعة جماعية للمحفوظ\n٢- يراجع الطلاب في مجموعات صغيرة\n٣- يسمّع كل طالب مراجعته أمام المعلم\n٤- يصحّح المعلم الأخطاء ويحدّد المتعثرين","أتقن معظم الطلاب"],
+["مراجعة الحفظ القديم","أن يراجع الطالب ما حفظه سابقًا بإتقان","١- يحدّد المعلم الأجزاء المراد مراجعتها\n٢- يراجع الطالب مع زميله بالتناوب\n٣- يسمّع الطالب ما راجعه أمام المعلم\n٤- يعالج المعلم مواضع النسيان والتشابه","تذكّر الطلاب المحفوظ"],
+["تلقّي المقرر الجديد","أن يتلقى الطالب المقرر الجديد من المعلم\nأن يقرأه قراءة صحيحة","١- يقرأ المعلم الآيات قراءة مجوّدة\n٢- يردّد الطلاب خلف المعلم جماعيًّا\n٣- يقرأ كل طالب الآيات منفردًا\n٤- يصحّح المعلم النطق ويبيّن الأحكام","أتقن الطلاب القراءة"],
+["حفظ المقرر الجديد","أن يحفظ الطالب المقرر الجديد حفظًا متقنًا","١- يقرأ المعلم الآيات ويردّد الطلاب\n٢- يكرّر الطلاب الآيات جماعيًّا ثم فرديًّا\n٣- يحفظ الطالب الآيات ويسمّعها لزميله\n٤- يسمّع الطالب المحفوظ أمام المعلم","حفظ معظم الطلاب المقرر"],
+["تصحيح التلاوة","أن يصحح الطالب أخطاءه في التلاوة\nأن يقرأ قراءة مجوّدة","١- يقرأ المعلم نموذجًا للتلاوة الصحيحة\n٢- يقرأ كل طالب فرديًّا أمام المعلم\n٣- يدوّن المعلم الأخطاء ويصوّبها\n٤- يعيد الطالب القراءة بعد التصحيح","تحسّنت تلاوة الطلاب"],
+["تطبيق أحكام التجويد","أن يطبّق الطالب أحكام التجويد في المقرر\nأن يستخرج الأحكام من الآيات","١- يراجع المعلم الأحكام المقررة\n٢- يستخرج الطلاب الأحكام من الآيات\n٣- يطبّق الطلاب الأحكام في القراءة\n٤- يقيّم المعلم التطبيق بأسئلة شفوية","أتقن معظم الطلاب التطبيق"],
+["مخارج الحروف وصفاتها","أن ينطق الطالب الحروف من مخارجها الصحيحة","١- يبيّن المعلم مخارج الحروف مع الأمثلة\n٢- ينطق الطلاب الحروف جماعيًّا\n٣- يتدرّب كل طالب على نطق الحروف\n٤- يصوّب المعلم الأخطاء في النطق","أتقن الطلاب المخارج"],
+["الوقف والابتداء","أن يلتزم الطالب بالوقف والابتداء الصحيحين","١- يشرح المعلم أنواع الوقف وعلاماته\n٢- يحدّد الطلاب مواضع الوقف في الآيات\n٣- يقرأ الطلاب مع مراعاة الوقف والابتداء\n٤- يصحّح المعلم الأخطاء ويعيد الطلاب","التزم الطلاب بمواضع الوقف"],
+["تسميع جماعي","أن يسمّع الطالب المقرر بثقة\nأن يتقن قراءته","١- يقسّم المعلم الطلاب إلى مجموعات\n٢- يسمّع الطلاب المقرر بالتناوب\n٣- يصحّح الطلاب أخطاء بعضهم\n٤- يعقّب المعلم ويقيّم أداء المجموعات","أتقن الطلاب التسميع"],
+["اختبار الحفظ","أن يختبر الطالب مستوى حفظه","١- يمهّد المعلم ويحدّد مقرر الاختبار\n٢- يختبر الطلاب فرديًّا أمام المعلم\n٣- يسجّل المعلم الدرجات والملاحظات\n٤- يعالج المعلم مواضع الضعف","نجح معظم الطلاب في الاختبار"],
+["تلاوة وتدبّر","أن يتدبر الطالب معاني الآيات المقررة","١- يتلو المعلم الآيات تلاوة مرتّلة\n٢- يتلو الطلاب الآيات بالتناوب\n٣- يبيّن المعلم معاني الآيات بإيجاز\n٤- يستخرج الطلاب الفوائد والعبر","فهم الطلاب معاني الآيات"]];
+const tauhidAct=n=>`١- يمهّد المعلم للدرس بأسئلة سريعة\n٢- يشرح المعلم موضوع «${n}» مع الأمثلة\n٣- يناقش الطلاب النص ويستخرجون الأفكار\n٤- يلخّص الطلاب الدرس ويجيبون عن التقويم`;
 const MONTHS=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const $=id=>document.getElementById(id);
 const dots='..........';
@@ -114,12 +115,12 @@ let ROWS=TOPICS.flatMap(([g,a])=>a.map(([t,p])=>({sub:'التوحيد',grp:g,tit
 const subs=()=>[...new Set(ROWS.map(r=>r.sub))];
 function topicOpts(sub){
  const gs=new Map();ROWS.filter(r=>r.sub===sub).forEach(r=>{if(!gs.has(r.grp))gs.set(r.grp,[]);gs.get(r.grp).push(r)});
- return '<option value="">— اختر الموضوع —</option>'+[...gs].map(([g,a])=>`<optgroup label="${esc(g)}">`+a.map(r=>opt(esc(r.title)+'|'+(r.page??''),esc(r.title)+(r.page?` (ص ${r.page})`:''))).join('')+'</optgroup>').join('');
+ return '<option value="">— ڤيليه توبيك —</option>'+[...gs].map(([g,a])=>`<optgroup label="${esc(g)}">`+a.map(r=>opt(esc(r.title)+'|'+(r.page??''),esc(r.title)+(r.page?` (ص ${r.page})`:''))).join('')+'</optgroup>').join('');
 }
 const CLS=['١ تجويدي','٢ تجويدي','١ عالية','٢ عالية','٣ عالية','تمهيدي شبرا'].flatMap(k=>['١','٢'].map(n=>`${k} ${n}`));
 const TIMES=['7:30','8:30','9:00','9:30','10:00','10:30','11:00','11:30','12:00','12:30','1:00','1:30','2:00','2:30'];
 const clsOpts='<option value="">—</option>'+CLS.map(x=>opt(x,x)).join(''),timeOpts='<option value="">—</option>'+TIMES.map(x=>opt(x,x)).join('');
-$('dl-qact').innerHTML=QTYPES.map(x=>`<option>${x[2]}</option>`).join('');
+$('dl-qact').innerHTML=QTYPES.map(x=>`<option>${x[2].replace(/\n/g,' – ')}</option>`).join('');
 $('wk').innerHTML='<option value="">—</option>'+Array.from({length:52},(_,i)=>opt(i+1,i+1)).join('');
 const setStatus=t=>$('st').textContent=t;
 
@@ -133,15 +134,15 @@ $('d').value=now.getDate();$('m').value=now.getMonth()+1;$('y').value=now.getFul
 function buildForm(){
  const sOpts='<option value="">—</option><option>القرآن</option>'+subs().map(x=>`<option>${esc(x)}</option>`).join('');
  const t0=topicOpts(subs()[0]);
- $('slots').innerHTML=[1,2,3,4].map(s=>`<details ${s==1?'open':''}><summary>الحصة ${s}</summary><div class="cols">`+['أ','ب'].map((c,ci)=>`
- <div data-s="${s-1}" data-c="${ci}"><h4>الفصل ${c}</h4>
+ $('slots').innerHTML=[1,2,3,4].map(s=>`<details ${s==1?'open':''}><summary>سيسي ${s}</summary><div class="cols">`+['أ','ب'].map((c,ci)=>`
+ <div data-s="${s-1}" data-c="${ci}"><h4>كلس ${c}</h4>
  <label>مات ڤلاجرن</label><select name="sub">${sOpts}</select>
  <label>تيڠكتن</label><select name="cls">${clsOpts}</select>
- <label>ماس (من – إلى)</label><div class="row"><select name="ts">${timeOpts}</select><select name="te">${timeOpts}</select></div>
- <div class="q" hidden><label>النوع</label><select name="qt">${QTYPES.map(x=>`<option>${x[0]}</option>`).join('')}</select>
- <label>رقم الصفحة (المصحف)</label><select name="qp"><option value="">—</option>${Array.from({length:604},(_,i)=>opt(i+1,i+1)).join('')}</select>
- <label>النشاط (اختياري)</label><input name="qa" list="dl-qact">
- <label>الأثر (اختياري)</label><input name="qr" list="dl-ref"></div>
+ <label>ماس (دري – هيڠݢ)</label><div class="row"><select name="ts">${timeOpts}</select><select name="te">${timeOpts}</select></div>
+ <div class="q" hidden><label>جنيس</label><select name="qt">${QTYPES.map(x=>`<option>${x[0]}</option>`).join('')}</select>
+ <label>مكا سورت (مصحف)</label><select name="qp"><option value="">—</option>${Array.from({length:604},(_,i)=>opt(i+1,i+1)).join('')}</select>
+ <label>اكتيۏيتي (ڤيليهن)</label><input name="qa" list="dl-qact">
+ <label>إيمڤق (ڤيليهن)</label><input name="qr" list="dl-ref"></div>
  <div class="t" hidden><label>توبيك</label><select name="topic">${t0}</select>
  <label>اوبجيكتيف</label><textarea name="obj"></textarea>
  <label>اكتيۏيتي / ستراتيجي</label><input name="act" list="dl-act">
@@ -165,7 +166,7 @@ function col(div){
  if(sub==='القرآن'){const p=g('qp').value,T=QTYPES.find(x=>x[0]===g('qt').value)||QTYPES[0];
   return{...base,topic:T===QTYPES[0]?`${T[0]}${p?' '+p:''}`:`${T[0]}${p?` (ص ${p})`:''}`,obj:T[1],act:g('qa').value||T[2],ref:g('qr').value||T[3]}}
  const [t,p]=g('topic').value.split('|');
- return{...base,topic:t?(p?`${t} (الكتاب ص ${p})`:t):'',obj:g('obj').value,act:g('act').value,ref:g('ref').value}
+ return{...base,topic:t?(p?`${t} (الكتاب ص ${p})`:t):'',obj:g('obj').value,act:g('act').value||(t?tauhidAct(t):''),ref:g('ref').value}
 }
 function render(){
  const y=+$('y').value,m=+$('m').value,d=+$('d').value;
@@ -202,25 +203,25 @@ function setState(st){
  render();
 }
 async function api(action,body={}){
- if(!API)throw new Error('لم يُضبط API');
+ if(!API)throw new Error('API بلوم دتتڤكن');
  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action,token:SES?.token,...body})});
  const j=await r.json();
- if(j.error==='auth'&&action!=='login'){SES=null;localStorage.removeItem('rph_ses');showLogin();throw new Error('انتهت الجلسة، سجّل الدخول')}
+ if(j.error==='auth'&&action!=='login'){SES=null;localStorage.removeItem('rph_ses');showLogin();throw new Error('سيسي تامت، سيلا ماسوق سمولا')}
  if(j.error)throw new Error(j.error);return j;
 }
 async function save(){
- try{setStatus('جارٍ الحفظ…');await api('save',{date:dateKey(),data:getState()});setStatus('تم الحفظ ✓ '+dateKey())}
- catch(e){setStatus('تعذّر الحفظ: '+e.message)}
+ try{setStatus('سدڠ مڽيمڤن…');await api('save',{date:dateKey(),data:getState()});setStatus('برجاي ديسيمڤن ✓ '+dateKey())}
+ catch(e){setStatus('ݢاݢل مڽيمڤن: '+e.message)}
 }
 async function load(silent){
- try{setStatus('جارٍ التحميل…');const j=await api('load',{date:dateKey()});
-  if(j.data){setState(j.data);setStatus('تم التحميل ✓ '+dateKey())}else setStatus(silent?'لا توجد خطة محفوظة لهذا اليوم':'لا توجد خطة محفوظة لهذا اليوم')}
- catch(e){setStatus('تعذّر التحميل: '+e.message)}
+ try{setStatus('سدڠ مموات…');const j=await api('load',{date:dateKey()});
+  if(j.data){setState(j.data);setStatus('برجاي دموات ✓ '+dateKey())}else setStatus('تياد رانچڠن ترسيمڤن اونتق هاري اين')}
+ catch(e){setStatus('ݢاݢل مموات: '+e.message)}
 }
 async function loadTopics(){
  try{const j=await api('topics');
-  if(j.rows&&j.rows.length){ROWS=j.rows;buildForm();render();setStatus(`تم تحميل ${j.rows.length} موضوعًا من Sheet`)}}
- catch(e){setStatus('المواضيع المدمجة قيد الاستخدام ('+e.message+')')}
+  if(j.rows&&j.rows.length){ROWS=j.rows;buildForm();render();setStatus(`${j.rows.length} توبيك دموات دري Sheet`)}}
+ catch(e){setStatus('سنراي توبيك داليم دݢونا ('+e.message+')')}
 }
 
 $('f').addEventListener('input',e=>{
@@ -237,14 +238,14 @@ const $l=id=>document.getElementById(id);
 function showLogin(){$l('login').hidden=false;$l('lem').value=localStorage.getItem('rph_email')||'';$l('lstep2').hidden=true;$l('lmsg').textContent='';$l('lem').focus()}
 async function sendCode(){
  const email=$l('lem').value.trim().toLowerCase();if(!email)return;
- $l('lmsg').textContent='جارٍ الإرسال…';
- try{await api('code',{email});localStorage.setItem('rph_email',email);$l('lstep2').hidden=false;$l('lcode').value='';$l('lcode').focus();$l('lmsg').textContent='إذا كان البريد مسجّلًا فقد أُرسل إليه رمز من 6 أرقام'}
- catch(e){$l('lmsg').textContent=e.message==='rate'?'محاولات كثيرة، حاول بعد ساعة':'تعذّر الإرسال: '+e.message}
+ $l('lmsg').textContent='سدڠ مڠهنتر…';
+ try{await api('code',{email});localStorage.setItem('rph_email',email);$l('lstep2').hidden=false;$l('lcode').value='';$l('lcode').focus();$l('lmsg').textContent='جيك ايميل برداوتر، كود ٦ دݢيت تله دهنتر. سيلا سمق ايميل.'}
+ catch(e){$l('lmsg').textContent=e.message==='rate'?'ترلالو بنياق چوبا، چوبا سجام لاڬي':'ݢاݢل مڠهنتر: '+e.message}
 }
 async function doLogin(){
  const email=$l('lem').value.trim().toLowerCase(),code=$l('lcode').value.trim();
  try{const j=await api('login',{email,code});SES={token:j.token,email:j.email};localStorage.setItem('rph_ses',JSON.stringify(SES));$l('login').hidden=true;start()}
- catch(e){$l('lmsg').textContent='الرمز غير صحيح أو منتهٍ'}
+ catch(e){$l('lmsg').textContent='كود ساله اتاو تله تامت تمڤوه'}
 }
 function logout(){SES=null;localStorage.removeItem('rph_ses');showLogin()}
 $l('lsend').onclick=sendCode;$l('lgo').onclick=doLogin;$l('lout').onclick=logout;
@@ -252,7 +253,7 @@ $l('lcode').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 $l('lem').addEventListener('keydown',e=>{if(e.key==='Enter')sendCode()});
 buildForm();syncDate();render();
 function start(){$l('who').textContent=SES?SES.email:'';loadTopics().then(()=>load(true))}
-if(!API)setStatus('وضع دون اتصال (لم يُضبط API)');
+if(!API)setStatus('مود لوار تالين (API بلوم دتتڤكن)');
 else if(SES)start();else showLogin();
 </script>
 </body>
