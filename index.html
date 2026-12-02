@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">
 <title>رانچڠن ڤڠاجرن هارين</title>
 <style>
-:root{--bg:#f3f0e8;--surface:#fff;--ink:#1c2420;--mute:#5b645f;--line:#d6d1c4;--acc:#1f5c4a;--err:#a33a2b;--r:6px;--s:1;--sline:#8a8a8a;--grey:#c9c9c9}
+:root{--bg:#f3f0e8;--surface:#fff;--ink:#1c2420;--mute:#5b645f;--line:#d6d1c4;--acc:#1f5c4a;--err:#a33a2b;--r:6px;--s:1;--ox:0mm;--oy:0mm;--sline:#8a8a8a;--grey:#c9c9c9}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -42,6 +42,8 @@ body{margin:0;font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif
 /* ===== حصص ===== */
 details.sess{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
 details.sess+details.sess{margin-top:0}
+details.adj summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+.hint{font-size:.8rem;color:var(--mute);margin:4px 0 0}
 details.sess summary{min-height:52px;display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:6px 12px}
 details.sess summary::-webkit-details-marker{display:none}
 details.sess summary::after{content:"";margin-inline-start:auto;width:8px;height:8px;border-inline-end:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .15s}
@@ -57,16 +59,16 @@ details.sess[open] summary::after{transform:rotate(-135deg)}
 .preview{position:sticky;top:72px;min-width:0}
 .pwrap{background:#e4dfd2;border:1px solid var(--line);border-radius:var(--r);padding:12px;overflow:hidden}
 .pbox{width:calc(793.7px*var(--s));height:calc(1122.5px*var(--s));margin-inline:auto}
-.sheet{width:210mm;height:297mm;background:#fff;padding:9mm 15mm 0;display:flex;flex-direction:column;font-size:10.5pt;font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;color:#1b1b1b;transform:scale(var(--s));transform-origin:top right;line-height:normal}
+.sheet{width:210mm;height:297mm;background:#fff;padding:calc(9mm + var(--oy)) calc(15mm - var(--ox)) 0 calc(15mm + var(--ox));display:flex;flex-direction:column;font-size:10.5pt;font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;color:#1b1b1b;transform:scale(var(--s));transform-origin:top right;line-height:normal}
 .tabs{display:none}
 
 /* ===== ورقة A4 ===== */
 .title{text-align:center;font-weight:700;font-size:17pt;height:11mm;line-height:11mm;margin:0;flex:none}
 .meta{display:flex;justify-content:space-between;align-items:center;height:9mm;margin:0;font-size:11pt;flex:none}
 .meta b{font-weight:700}
-.slot{display:grid;grid-template-columns:24mm 1fr 1fr;border:.3mm solid var(--sline);margin-bottom:2mm;height:63mm;flex:none;grid-template-rows:6.5mm 10mm 15mm 1fr 10mm}
+.slot{display:grid;grid-template-columns:27mm 79mm 74mm;border:.3mm solid var(--sline);margin-bottom:2mm;height:63mm;flex:none;grid-template-rows:5mm 15mm 20mm 15mm 1fr}
 .slot>div{border-bottom:.25mm solid var(--sline);border-inline-start:.25mm solid var(--sline);padding:0 1.5mm;overflow:hidden;line-height:5mm;font-size:10pt}
-.slot>.h{background:var(--grey);font-size:9pt;font-weight:700;line-height:6.5mm;white-space:nowrap}
+.slot>.h{background:var(--grey);font-size:8.5pt;font-weight:700;line-height:5mm;white-space:nowrap}
 .slot>.l{font-size:8.5pt;font-weight:700;border-inline-start:0;display:flex;align-items:center;line-height:4mm}
 .slot>.c{white-space:pre-line;font-size:9.5pt;background:linear-gradient(transparent 4.8mm,#999 4.8mm) 0 0/100% 5mm}
 .slot>:nth-last-child(-n+3){border-bottom:0}
@@ -145,6 +147,10 @@ details.sess[open] summary::after{transform:rotate(-135deg)}
     <div class="field"><label for="ha">ڤلاراسن هجري</label><select id="ha"><option value="-1">-1</option><option value="0" selected>0</option><option value="1">+1</option></select></div>
    </div>
   </section>
+  <details class="card adj"><summary>ڤلاراسن كدودوقن چيتق</summary>
+   <p class="hint">اوبه جيك چيتقن تيدق سڤادن دڠن بوكو. نيلاي دالم mm (+ = ترون / كانن).</p>
+   <div class="grid2"><div class="field"><label for="oy">اتس – باوه</label><input id="oy" type="number" step="0.5" value="0" inputmode="decimal"></div><div class="field"><label for="ox">كيري – كانن</label><input id="ox" type="number" step="0.5" value="0" inputmode="decimal"></div></div>
+  </details>
   <div id="slots"></div>
  </form>
  <section class="preview" aria-label="ڤراتونتن">
@@ -176,18 +182,18 @@ let SES=JSON.parse(localStorage.getItem('rph_ses')||'null'); // {token,email}
 // ======================================================================================
 // أنواع حصص القرآن: [النوع، الهدف، النشاط، الأثر] والأول هو الافتراضي
 const QTYPES=[
-["تسميع المقرر اليومي","أن يصحح الطالب قراءة المقرر بإتقان\nأن يقرأ قراءة جيدة","١- يمهّد المعلم بتلاوة نموذجية للمقرر\n٢- يسمّع الطالب المقرر أمام المعلم\n٣- يصوّب المعلم الأخطاء ويعيد الطالب القراءة\n٤- يقيّم المعلم التسميع ويسجّل الدرجات","أتقن الطلاب التسميع"],
-["مراجعة الحفظ الجديد","أن يراجع الطالب الحفظ الجديد","١- يبدأ المعلم بمراجعة جماعية للمحفوظ\n٢- يراجع الطلاب في مجموعات صغيرة\n٣- يسمّع كل طالب مراجعته أمام المعلم\n٤- يصحّح المعلم الأخطاء ويحدّد المتعثرين","أتقن معظم الطلاب"],
-["مراجعة الحفظ القديم","أن يراجع الطالب ما حفظه سابقًا بإتقان","١- يحدّد المعلم الأجزاء المراد مراجعتها\n٢- يراجع الطالب مع زميله بالتناوب\n٣- يسمّع الطالب ما راجعه أمام المعلم\n٤- يعالج المعلم مواضع النسيان والتشابه","تذكّر الطلاب المحفوظ"],
-["تلقّي المقرر الجديد","أن يتلقى الطالب المقرر الجديد من المعلم\nأن يقرأه قراءة صحيحة","١- يقرأ المعلم الآيات قراءة مجوّدة\n٢- يردّد الطلاب خلف المعلم جماعيًّا\n٣- يقرأ كل طالب الآيات منفردًا\n٤- يصحّح المعلم النطق ويبيّن الأحكام","أتقن الطلاب القراءة"],
-["حفظ المقرر الجديد","أن يحفظ الطالب المقرر الجديد حفظًا متقنًا","١- يقرأ المعلم الآيات ويردّد الطلاب\n٢- يكرّر الطلاب الآيات جماعيًّا ثم فرديًّا\n٣- يحفظ الطالب الآيات ويسمّعها لزميله\n٤- يسمّع الطالب المحفوظ أمام المعلم","حفظ معظم الطلاب المقرر"],
-["تصحيح التلاوة","أن يصحح الطالب أخطاءه في التلاوة\nأن يقرأ قراءة مجوّدة","١- يقرأ المعلم نموذجًا للتلاوة الصحيحة\n٢- يقرأ كل طالب فرديًّا أمام المعلم\n٣- يدوّن المعلم الأخطاء ويصوّبها\n٤- يعيد الطالب القراءة بعد التصحيح","تحسّنت تلاوة الطلاب"],
-["تطبيق أحكام التجويد","أن يطبّق الطالب أحكام التجويد في المقرر\nأن يستخرج الأحكام من الآيات","١- يراجع المعلم الأحكام المقررة\n٢- يستخرج الطلاب الأحكام من الآيات\n٣- يطبّق الطلاب الأحكام في القراءة\n٤- يقيّم المعلم التطبيق بأسئلة شفوية","أتقن معظم الطلاب التطبيق"],
-["مخارج الحروف وصفاتها","أن ينطق الطالب الحروف من مخارجها الصحيحة","١- يبيّن المعلم مخارج الحروف مع الأمثلة\n٢- ينطق الطلاب الحروف جماعيًّا\n٣- يتدرّب كل طالب على نطق الحروف\n٤- يصوّب المعلم الأخطاء في النطق","أتقن الطلاب المخارج"],
-["الوقف والابتداء","أن يلتزم الطالب بالوقف والابتداء الصحيحين","١- يشرح المعلم أنواع الوقف وعلاماته\n٢- يحدّد الطلاب مواضع الوقف في الآيات\n٣- يقرأ الطلاب مع مراعاة الوقف والابتداء\n٤- يصحّح المعلم الأخطاء ويعيد الطلاب","التزم الطلاب بمواضع الوقف"],
-["تسميع جماعي","أن يسمّع الطالب المقرر بثقة\nأن يتقن قراءته","١- يقسّم المعلم الطلاب إلى مجموعات\n٢- يسمّع الطلاب المقرر بالتناوب\n٣- يصحّح الطلاب أخطاء بعضهم\n٤- يعقّب المعلم ويقيّم أداء المجموعات","أتقن الطلاب التسميع"],
-["اختبار الحفظ","أن يختبر الطالب مستوى حفظه","١- يمهّد المعلم ويحدّد مقرر الاختبار\n٢- يختبر الطلاب فرديًّا أمام المعلم\n٣- يسجّل المعلم الدرجات والملاحظات\n٤- يعالج المعلم مواضع الضعف","نجح معظم الطلاب في الاختبار"],
-["تلاوة وتدبّر","أن يتدبر الطالب معاني الآيات المقررة","١- يتلو المعلم الآيات تلاوة مرتّلة\n٢- يتلو الطلاب الآيات بالتناوب\n٣- يبيّن المعلم معاني الآيات بإيجاز\n٤- يستخرج الطلاب الفوائد والعبر","فهم الطلاب معاني الآيات"]];
+["تسميع المقرر اليومي","أن يصحح الطالب قراءة المقرر بإتقان\nأن يقرأ قراءة جيدة","١- يمهّد المعلم بتلاوة نموذجية للمقرر\n٢- يسمّع الطالب المقرر أمام المعلم\n٣- يصوّب المعلم الأخطاء ويقيّم التسميع","أتقن الطلاب التسميع"],
+["مراجعة الحفظ الجديد","أن يراجع الطالب الحفظ الجديد","١- يبدأ المعلم بمراجعة جماعية للمحفوظ\n٢- يراجع الطلاب في مجموعات صغيرة\n٣- يسمّع كل طالب مراجعته أمام المعلم","أتقن معظم الطلاب"],
+["مراجعة الحفظ القديم","أن يراجع الطالب ما حفظه سابقًا بإتقان","١- يحدّد المعلم الأجزاء المراد مراجعتها\n٢- يراجع الطالب مع زميله بالتناوب\n٣- يسمّع الطالب أمام المعلم ويعالج النسيان","تذكّر الطلاب المحفوظ"],
+["تلقّي المقرر الجديد","أن يتلقى الطالب المقرر الجديد من المعلم\nأن يقرأه قراءة صحيحة","١- يقرأ المعلم الآيات قراءة مجوّدة\n٢- يردّد الطلاب خلف المعلم جماعيًّا\n٣- يقرأ كل طالب منفردًا ويصحّح المعلم النطق","أتقن الطلاب القراءة"],
+["حفظ المقرر الجديد","أن يحفظ الطالب المقرر الجديد حفظًا متقنًا","١- يقرأ المعلم الآيات ويردّد الطلاب\n٢- يكرّر الطلاب الآيات جماعيًّا ثم فرديًّا\n٣- يسمّع الطالب المحفوظ أمام المعلم","حفظ معظم الطلاب المقرر"],
+["تصحيح التلاوة","أن يصحح الطالب أخطاءه في التلاوة\nأن يقرأ قراءة مجوّدة","١- يقرأ المعلم نموذجًا للتلاوة الصحيحة\n٢- يقرأ كل طالب فرديًّا أمام المعلم\n٣- يصوّب المعلم الأخطاء ويعيد الطالب القراءة","تحسّنت تلاوة الطلاب"],
+["تطبيق أحكام التجويد","أن يطبّق الطالب أحكام التجويد في المقرر\nأن يستخرج الأحكام من الآيات","١- يراجع المعلم الأحكام المقررة\n٢- يستخرج الطلاب الأحكام من الآيات\n٣- يطبّق الطلاب الأحكام في القراءة","أتقن معظم الطلاب التطبيق"],
+["مخارج الحروف وصفاتها","أن ينطق الطالب الحروف من مخارجها الصحيحة","١- يبيّن المعلم مخارج الحروف مع الأمثلة\n٢- ينطق الطلاب الحروف جماعيًّا\n٣- يتدرّب كل طالب ويصوّب المعلم النطق","أتقن الطلاب المخارج"],
+["الوقف والابتداء","أن يلتزم الطالب بالوقف والابتداء الصحيحين","١- يشرح المعلم أنواع الوقف وعلاماته\n٢- يحدّد الطلاب مواضع الوقف في الآيات\n٣- يقرأ الطلاب مع مراعاة الوقف والابتداء","التزم الطلاب بمواضع الوقف"],
+["تسميع جماعي","أن يسمّع الطالب المقرر بثقة\nأن يتقن قراءته","١- يقسّم المعلم الطلاب إلى مجموعات\n٢- يسمّع الطلاب المقرر بالتناوب\n٣- يعقّب المعلم ويقيّم أداء المجموعات","أتقن الطلاب التسميع"],
+["اختبار الحفظ","أن يختبر الطالب مستوى حفظه","١- يحدّد المعلم مقرر الاختبار\n٢- يختبر الطلاب فرديًّا أمام المعلم\n٣- يسجّل المعلم الدرجات ويعالج الضعف","نجح معظم الطلاب في الاختبار"],
+["تلاوة وتدبّر","أن يتدبر الطالب معاني الآيات المقررة","١- يتلو المعلم الآيات تلاوة مرتّلة\n٢- يبيّن المعلم معاني الآيات بإيجاز\n٣- يستخرج الطلاب الفوائد والعبر","فهم الطلاب معاني الآيات"]];
 // أهداف التوحيد حسب الموضوع (سطران لكل موضوع)
 const OBJ={
 "تمهيد: بيان ما دعا إليه القرآن":"أن يبيّن الطالب ما دعا إليه القرآن الكريم\nأن يفرّق بين العقيدة والتكاليف الشرعية",
@@ -244,7 +250,7 @@ const OBJ={
 "أسئلة تشمل موضوعات المقرر":"أن يجيب الطالب عن أسئلة شاملة لموضوعات المقرر\nأن يراجع أهم المفاهيم والأدلة"
 };
 const objFor=n=>OBJ[n]||`أن يشرح الطالب موضوع «${n}»\nأن يستدل عليه بالأدلة المناسبة`;
-const tauhidAct=n=>`١- يمهّد المعلم للدرس بأسئلة سريعة\n٢- يشرح المعلم موضوع «${n}» مع الأمثلة\n٣- يناقش الطلاب النص ويستخرجون الأفكار\n٤- يلخّص الطلاب الدرس ويجيبون عن التقويم`;
+const tauhidAct=n=>`١- يمهّد المعلم للدرس بأسئلة سريعة\n٢- يشرح المعلم موضوع «${n}» مع الأمثلة\n٣- يناقش الطلاب النص ويجيبون عن التقويم`;
 const MONTHS=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const $=id=>document.getElementById(id);
 const dots='..........';
@@ -396,6 +402,9 @@ $l('lsend').onclick=sendCode;$l('lgo').onclick=doLogin;$l('lout').onclick=logout
 $l('lcode').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 $l('lem').addEventListener('keydown',e=>{if(e.key==='Enter')sendCode()});
 buildForm();syncDate();render();
+const applyOff=()=>{const r=document.documentElement.style;r.setProperty('--ox',(+$('ox').value||0)+'mm');r.setProperty('--oy',(+$('oy').value||0)+'mm');localStorage.setItem('rph_off',JSON.stringify([$('ox').value,$('oy').value]))};
+try{const o=JSON.parse(localStorage.getItem('rph_off')||'null');if(o){$('ox').value=o[0];$('oy').value=o[1]}}catch(_){}
+$('ox').addEventListener('input',applyOff);$('oy').addEventListener('input',applyOff);applyOff();
 // ===== تبويب جوال + ملاءمة المعاينة =====
 function fit(){const w=$('pw').clientWidth-24;if(w>0)document.documentElement.style.setProperty('--s',Math.min(1,w/793.7))}
 new ResizeObserver(fit).observe($('pw'));
