@@ -5,69 +5,148 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>رانچڠن ڤڠاجرن هارين</title>
 <style>
-:root{--ink:#1b1b1b;--line:#8a8a8a;--grey:#c9c9c9;--acc:#0f5a46}
+:root{--bg:#f3f0e8;--surface:#fff;--ink:#1c2420;--mute:#5b645f;--line:#d6d1c4;--acc:#1f5c4a;--err:#a33a2b;--r:6px;--s:1;--sline:#8a8a8a;--grey:#c9c9c9}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;background:#e9e9e4;color:var(--ink)}
-.app{display:flex;gap:16px;padding:16px;align-items:flex-start}
-.panel{width:430px;flex:none;background:#fff;border-radius:10px;padding:14px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;font-size:15px}
-.panel h2{margin:0 0 8px;font-size:19px;color:var(--acc)}
-.panel label{display:block;font-size:13px;margin:6px 0 2px;color:#444}
-.panel input,.panel select,.panel textarea{width:100%;font:inherit;font-size:14px;padding:4px 6px;border:1px solid #bbb;border-radius:5px}
-.panel textarea{height:54px;resize:vertical}
-.row{display:flex;gap:6px}.row>*{flex:1}
-details{border:1px solid #ddd;border-radius:7px;margin:8px 0;padding:4px 8px}
-summary{cursor:pointer;font-weight:700;padding:3px 0}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.cols h4{margin:6px 0 0;font-size:14px;color:var(--acc)}
-button{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:7px;padding:8px 14px;cursor:pointer;width:100%;margin-top:10px;font-size:16px}
-.sheet{width:210mm;height:297mm;background:#fff;padding:9mm 9mm 7mm;flex:none;box-shadow:0 2px 12px #0003;display:flex;flex-direction:column;font-size:10.5pt}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Noto Naskh Arabic","Amiri","Traditional Arabic",system-ui,serif;background:var(--bg);color:var(--ink);line-height:1.6;font-size:16px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ===== شريط أعلى ===== */
+.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:8px 16px;min-height:56px}
+.top h1{font-size:1.2rem;margin:0;flex:1;font-weight:700}
+.who{font-size:.85rem;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+.btn{min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:var(--r);font:inherit;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--mute)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.btn.pri:hover{filter:brightness(1.12)}
+.btn.link{border:0;background:none;color:var(--acc);padding:0 8px;text-decoration:underline}
+.acts{display:flex;gap:8px}
+
+/* ===== تخطيط ===== */
+.layout{display:grid;grid-template-columns:minmax(360px,450px) minmax(0,1fr);gap:20px;padding:16px;max-width:1440px;margin:0 auto;align-items:start}
+.form{display:flex;flex-direction:column;gap:12px;min-width:0}
+.status{font-size:.85rem;color:var(--mute);margin:0}.status:empty{display:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.card h2{font-size:1rem;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.field{margin-top:8px;min-width:0}
+.card h2+.grid3 .field{margin-top:0}
+.field label{display:block;font-size:.8rem;color:var(--mute);margin-bottom:2px}
+.field input,.field select,.field textarea{width:100%;min-height:44px;font:inherit;font-size:16px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r);background:#fff;color:var(--ink)}
+.field textarea{min-height:76px;resize:vertical;line-height:1.5}
+
+/* ===== حصص ===== */
+details.sess{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+details.sess+details.sess{margin-top:0}
+details.sess summary{min-height:52px;display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:6px 12px}
+details.sess summary::-webkit-details-marker{display:none}
+details.sess summary::after{content:"";margin-inline-start:auto;width:8px;height:8px;border-inline-end:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .15s}
+details.sess[open] summary::after{transform:rotate(-135deg)}
+.sn{font-weight:700;white-space:nowrap}
+.sum{font-size:.85rem;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sum.on{color:var(--ink)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 12px 12px}
+.col{border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.col h4{margin:0;font-size:.95rem;color:var(--acc)}
+
+/* ===== المعاينة ===== */
+.preview{position:sticky;top:72px;min-width:0}
+.pwrap{background:#e4dfd2;border:1px solid var(--line);border-radius:var(--r);padding:12px;overflow:hidden}
+.pbox{width:calc(793.7px*var(--s));height:calc(1122.5px*var(--s));margin-inline:auto}
+.sheet{width:210mm;height:297mm;background:#fff;padding:9mm 9mm 7mm;display:flex;flex-direction:column;font-size:10.5pt;font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;color:#1b1b1b;transform:scale(var(--s));transform-origin:top right;line-height:normal}
+.tabs{display:none}
+
+/* ===== ورقة A4 ===== */
 .title{text-align:center;font-weight:700;font-size:17pt;margin:0 0 1mm}
 .meta{display:flex;justify-content:space-between;margin-bottom:2mm;font-size:11pt}
 .meta b{font-weight:700}
-.slot{display:grid;grid-template-columns:24mm 1fr 1fr;border:.3mm solid var(--line);margin-bottom:2mm;flex:1;min-height:0;grid-template-rows:6.5mm 10mm 15mm 1fr 10mm}
-.slot>div{border-bottom:.25mm solid var(--line);border-inline-start:.25mm solid var(--line);padding:0 1.5mm;overflow:hidden;line-height:5mm;font-size:10pt}
+.slot{display:grid;grid-template-columns:24mm 1fr 1fr;border:.3mm solid var(--sline);margin-bottom:2mm;flex:1;min-height:0;grid-template-rows:6.5mm 10mm 15mm 1fr 10mm}
+.slot>div{border-bottom:.25mm solid var(--sline);border-inline-start:.25mm solid var(--sline);padding:0 1.5mm;overflow:hidden;line-height:5mm;font-size:10pt}
 .slot>.h{background:var(--grey);font-size:9pt;font-weight:700;line-height:6.5mm;white-space:nowrap}
 .slot>.l{font-size:8.5pt;font-weight:700;border-inline-start:0;display:flex;align-items:center;line-height:4mm}
 .slot>.c{white-space:pre-line;font-size:9.5pt;background:linear-gradient(transparent 4.8mm,#999 4.8mm) 0 0/100% 5mm}
 .slot>:nth-last-child(-n+3){border-bottom:0}
 .slot>.c.r{border-bottom:0}
-@media(max-width:1000px){.app{flex-direction:column}.panel{width:100%;position:static;max-height:none}.sheet{transform-origin:top right}}
-#login{position:fixed;inset:0;background:#e9e9e4;z-index:9;display:flex;align-items:center;justify-content:center}
-#login[hidden]{display:none}
-.lbox{background:#fff;border-radius:12px;padding:24px;width:min(360px,92vw);box-shadow:0 2px 12px #0003;text-align:center}
-.lbox h2{margin:0 0 4px;color:var(--acc)}.lbox input{width:100%;font:inherit;padding:8px;margin:6px 0;border:1px solid #bbb;border-radius:6px;text-align:center}
-#lmsg{font-size:13px;color:#a33;margin-top:8px;min-height:1em}
+
+/* ===== دخول ===== */
+#login{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
+.lbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;width:min(380px,100%)}
+.lbox h2{margin:0 0 4px;font-size:1.3rem}
+.lbox p{margin:0 0 12px;color:var(--mute)}
+.lbox .btn{width:100%;margin-top:8px}
+#lmsg{font-size:.85rem;color:var(--err);margin-top:10px;min-height:1.4em}
+
+/* ===== جوال / لوحي ===== */
+@media(max-width:960px){
+ .layout{grid-template-columns:minmax(0,1fr);padding:12px 12px 88px;gap:12px}
+ .top{padding:6px 12px}.who{display:none}
+ .tabs{display:grid;grid-template-columns:1fr 1fr;position:sticky;top:56px;z-index:4;background:var(--bg);padding:8px 12px 0;gap:0}
+ .tabs button{min-height:44px;font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--mute);cursor:pointer}
+ .tabs button:first-child{border-radius:0 var(--r) var(--r) 0}.tabs button:last-child{border-radius:var(--r) 0 0 var(--r);border-inline-end:0}
+ .tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+ body[data-tab=form] .preview{display:none}
+ body[data-tab=prev] .form{display:none}
+ .preview{position:static}
+ .acts{position:fixed;inset-inline:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr 1.4fr}
+}
+@media(max-width:560px){
+ .cols{grid-template-columns:minmax(0,1fr)}
+ .grid3.date{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
 @media print{
- #login{display:none}
  @page{size:A4 portrait;margin:0}
- body{background:#fff}.app{display:block;padding:0}.panel{display:none}
- .sheet{box-shadow:none;margin:0}
+ body{background:#fff}
+ .top,.tabs,.form,.acts,#login{display:none!important}
+ .layout{display:block;padding:0;max-width:none}
+ .preview{position:static;display:block!important}
+ .pwrap{border:0;padding:0;background:none;overflow:visible}
+ .pbox{width:auto;height:auto}
+ .sheet{transform:none!important;margin:0}
 }
 </style>
 </head>
 <body>
 <div id="login" hidden><div class="lbox"><h2>رانچڠن ڤڠاجرن هارين</h2><p>ماسوق دڠن ايميل برداوتر</p>
- <input id="lem" type="email" placeholder="ايميل" autocomplete="email"><button type="button" id="lsend">هنتر كود</button>
- <div id="lstep2" hidden><input id="lcode" inputmode="numeric" maxlength="6" placeholder="كود (٦ دݢيت)" autocomplete="one-time-code"><button type="button" id="lgo">ماسوق</button></div>
- <div id="lmsg"></div></div></div>
-<div class="app">
- <form class="panel" id="f" onsubmit="return false">
-  <h2>رانچڠن ڤڠاجرن هارين</h2>
-  <label>تاريخ</label>
-  <div class="row"><select id="d"></select><select id="m"></select><select id="y"></select></div>
-  <div class="row">
-   <div><label>برسامأن</label><input id="hj"></div>
-   <div><label>ميڠڬو</label><select id="wk"></select></div>
-   <div><label>ڤلاراسن هجري</label><select id="ha"><option value="-1">-1</option><option value="0" selected>0</option><option value="1">+1</option></select></div>
-  </div>
-    <div id="slots"></div>
-  <div class="row"><button type="button" id="bs">سيمڤن دالم Sheet</button><button type="button" id="bl">موات سمولا</button></div>
-  <div style="font-size:13px;margin-top:6px"><span id="who"></span> <a href="#" id="lout">کلوار</a></div>
-  <div id="st" style="font-size:13px;margin-top:6px;color:#555"></div>
-  <button type="button" onclick="print()">چيتق / سيمڤن PDF</button>
+ <div class="field"><label for="lem">ايميل</label><input id="lem" type="email" autocomplete="email" inputmode="email"></div>
+ <button type="button" class="btn pri" id="lsend">هنتر كود</button>
+ <div id="lstep2" hidden><div class="field"><label for="lcode">كود (٦ دݢيت)</label><input id="lcode" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+ <button type="button" class="btn pri" id="lgo">ماسوق</button></div>
+ <div id="lmsg" role="status" aria-live="polite"></div></div></div>
+
+<header class="top">
+ <h1>رانچڠن ڤڠاجرن هارين</h1>
+ <span class="who" id="who"></span>
+ <div class="acts">
+  <button type="button" class="btn" id="bl">موات سمولا</button>
+  <button type="button" class="btn" id="bs">سيمڤن</button>
+  <button type="button" class="btn pri" id="bp">چيتق / PDF</button>
+ </div>
+ <button type="button" class="btn link" id="lout">کلوار</button>
+</header>
+<nav class="tabs" role="tablist"><button type="button" role="tab" id="tab-form" aria-selected="true">ايسي</button><button type="button" role="tab" id="tab-prev" aria-selected="false">ڤراتونتن</button></nav>
+
+<main class="layout">
+ <form class="form" id="f" onsubmit="return false">
+  <p class="status" id="st" role="status" aria-live="polite"></p>
+  <section class="card" aria-label="تاريخ">
+   <h2>تاريخ <button type="button" class="btn link" id="today">هاري اين</button></h2>
+   <div class="grid3 date"><div class="field"><label for="d">هاري</label><select id="d"></select></div><div class="field"><label for="m">بولن</label><select id="m"></select></div><div class="field"><label for="y">تاهون</label><select id="y"></select></div></div>
+   <div class="field"><label for="hj">برسامأن</label><input id="hj"></div>
+   <div class="grid2">
+    <div class="field"><label for="wk">ميڠڬو</label><select id="wk"></select></div>
+    <div class="field"><label for="ha">ڤلاراسن هجري</label><select id="ha"><option value="-1">-1</option><option value="0" selected>0</option><option value="1">+1</option></select></div>
+   </div>
+  </section>
+  <div id="slots"></div>
  </form>
- <div class="sheet" id="sheet"></div>
-</div>
+ <section class="preview" aria-label="ڤراتونتن">
+  <div class="pwrap" id="pw"><div class="pbox"><div class="sheet" id="sheet"></div></div></div>
+ </section>
+</main>
 
 <datalist id="dl-act"><option>عرض المعلم وشرحه مع مناقشة الطلاب</option><option>عصف ذهني وحوار</option><option>قراءة النص وتحليله</option><option>عمل جماعي في مجموعات</option><option>أسئلة وأجوبة (تقويم شفوي)</option><option>تلخيص الدرس على السبورة</option></datalist>
 <datalist id="dl-qact"></datalist>
@@ -134,19 +213,20 @@ $('d').value=now.getDate();$('m').value=now.getMonth()+1;$('y').value=now.getFul
 function buildForm(){
  const sOpts='<option value="">—</option><option>القرآن</option>'+subs().map(x=>`<option>${esc(x)}</option>`).join('');
  const t0=topicOpts(subs()[0]);
- $('slots').innerHTML=[1,2,3,4].map(s=>`<details ${s==1?'open':''}><summary>سيسي ${s}</summary><div class="cols">`+['أ','ب'].map((c,ci)=>`
- <div data-s="${s-1}" data-c="${ci}"><h4>كلس ${c}</h4>
- <label>مات ڤلاجرن</label><select name="sub">${sOpts}</select>
- <label>تيڠكتن</label><select name="cls">${clsOpts}</select>
- <label>ماس (دري – هيڠݢ)</label><div class="row"><select name="ts">${timeOpts}</select><select name="te">${timeOpts}</select></div>
- <div class="q" hidden><label>جنيس</label><select name="qt">${QTYPES.map(x=>`<option>${x[0]}</option>`).join('')}</select>
- <label>مكا سورت (مصحف)</label><select name="qp"><option value="">—</option>${Array.from({length:604},(_,i)=>opt(i+1,i+1)).join('')}</select>
- <label>اكتيۏيتي (ڤيليهن)</label><input name="qa" list="dl-qact">
- <label>إيمڤق (ڤيليهن)</label><input name="qr" list="dl-ref"></div>
- <div class="t" hidden><label>توبيك</label><select name="topic">${t0}</select>
- <label>اوبجيكتيف</label><textarea name="obj"></textarea>
- <label>اكتيۏيتي / ستراتيجي</label><input name="act" list="dl-act">
- <label>إيمڤق / ريفلكسي</label><input name="ref" list="dl-ref"></div></div>`).join('')+`</div></details>`).join('');
+ const f=(l,h)=>`<div class="field"><label>${l}</label>${h}</div>`;
+ $('slots').innerHTML=[1,2,3,4].map(s=>`<details class="sess" ${s==1?'open':''}><summary><span class="sn">سيسي ${s}</span><span class="sum" id="sum${s-1}"></span></summary><div class="cols">`+['أ','ب'].map((c,ci)=>`
+ <div class="col" data-s="${s-1}" data-c="${ci}"><h4>كلس ${c}</h4>
+ ${f('مات ڤلاجرن',`<select name="sub">${sOpts}</select>`)}
+ ${f('تيڠكتن',`<select name="cls">${clsOpts}</select>`)}
+ <div class="grid2">${f('ماس: دري',`<select name="ts">${timeOpts}</select>`)}${f('هيڠݢ',`<select name="te">${timeOpts}</select>`)}</div>
+ <div class="q" hidden>${f('جنيس',`<select name="qt">${QTYPES.map(x=>`<option>${x[0]}</option>`).join('')}</select>`)}
+ ${f('مكا سورت (مصحف)',`<select name="qp"><option value="">—</option>${Array.from({length:604},(_,i)=>opt(i+1,i+1)).join('')}</select>`)}
+ ${f('اكتيۏيتي (ڤيليهن)','<input name="qa" list="dl-qact">')}
+ ${f('إيمڤق (ڤيليهن)','<input name="qr" list="dl-ref">')}</div>
+ <div class="t" hidden>${f('توبيك',`<select name="topic">${t0}</select>`)}
+ ${f('اوبجيكتيف','<textarea name="obj"></textarea>')}
+ ${f('اكتيۏيتي / ستراتيجي','<input name="act" list="dl-act">')}
+ ${f('إيمڤق / ريفلكسي','<input name="ref" list="dl-ref">')}</div></div>`).join('')+`</div></details>`).join('');
 }
 function onSub(div){
  const v=div.querySelector('[name=sub]').value;
@@ -175,6 +255,7 @@ function render(){
  for(let s=0;s<4;s++){
   const cs=[0,1].map(c=>col(document.querySelector(`[data-s="${s}"][data-c="${c}"]`)));
   const used=c=>c.topic||c.cls;
+  const sm=document.getElementById('sum'+s);if(sm){const t=cs.map(c=>used(c)?[c.cls,c.sub,c.time].filter(Boolean).join(' · '):'').filter(Boolean).join('  |  ');sm.textContent=t||'كوسوڠ';sm.classList.toggle('on',!!t)}
   h+=`<div class="slot">`
    +`<div class="h" style="background:none"></div>`
    +cs.map(c=>`<div class="h"><b>تيڠكتن:</b> ${esc(c.cls)||dots} &nbsp;<b>مات ڤلاجرن:</b> ${used(c)?esc(c.sub):dots} &nbsp;<b>ماس:</b> ${esc(c.time)||dots}</div>`).join('')
@@ -252,6 +333,14 @@ $l('lsend').onclick=sendCode;$l('lgo').onclick=doLogin;$l('lout').onclick=logout
 $l('lcode').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 $l('lem').addEventListener('keydown',e=>{if(e.key==='Enter')sendCode()});
 buildForm();syncDate();render();
+// ===== تبويب جوال + ملاءمة المعاينة =====
+function fit(){const w=$('pw').clientWidth-24;if(w>0)document.documentElement.style.setProperty('--s',Math.min(1,w/793.7))}
+new ResizeObserver(fit).observe($('pw'));
+function tab(t){document.body.dataset.tab=t;$('tab-form').setAttribute('aria-selected',t==='form');$('tab-prev').setAttribute('aria-selected',t==='prev');fit();window.scrollTo(0,0)}
+$('tab-form').onclick=()=>tab('form');$('tab-prev').onclick=()=>tab('prev');
+document.body.dataset.tab='form';
+$('bp').onclick=()=>print();
+$('today').onclick=()=>{const n=new Date();$('d').value=n.getDate();$('m').value=n.getMonth()+1;$('y').value=n.getFullYear();syncDate();render();if(API&&SES)load(true)};
 function start(){$l('who').textContent=SES?SES.email:'';loadTopics().then(()=>load(true))}
 if(!API)setStatus('مود لوار تالين (API بلوم دتتڤكن)');
 else if(SES)start();else showLogin();
