@@ -57,20 +57,21 @@ details.sess[open] summary::after{transform:rotate(-135deg)}
 .preview{position:sticky;top:72px;min-width:0}
 .pwrap{background:#e4dfd2;border:1px solid var(--line);border-radius:var(--r);padding:12px;overflow:hidden}
 .pbox{width:calc(793.7px*var(--s));height:calc(1122.5px*var(--s));margin-inline:auto}
-.sheet{width:210mm;height:297mm;background:#fff;padding:9mm 9mm 7mm;display:flex;flex-direction:column;font-size:10.5pt;font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;color:#1b1b1b;transform:scale(var(--s));transform-origin:top right;line-height:normal}
+.sheet{width:210mm;height:297mm;background:#fff;padding:9mm 15mm 0;display:flex;flex-direction:column;font-size:10.5pt;font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;color:#1b1b1b;transform:scale(var(--s));transform-origin:top right;line-height:normal}
 .tabs{display:none}
 
 /* ===== ورقة A4 ===== */
-.title{text-align:center;font-weight:700;font-size:17pt;margin:0 0 1mm}
-.meta{display:flex;justify-content:space-between;margin-bottom:2mm;font-size:11pt}
+.title{text-align:center;font-weight:700;font-size:17pt;height:11mm;line-height:11mm;margin:0;flex:none}
+.meta{display:flex;justify-content:space-between;align-items:center;height:9mm;margin:0;font-size:11pt;flex:none}
 .meta b{font-weight:700}
-.slot{display:grid;grid-template-columns:24mm 1fr 1fr;border:.3mm solid var(--sline);margin-bottom:2mm;flex:1;min-height:0;grid-template-rows:6.5mm 10mm 15mm 1fr 10mm}
+.slot{display:grid;grid-template-columns:24mm 1fr 1fr;border:.3mm solid var(--sline);margin-bottom:2mm;height:63mm;flex:none;grid-template-rows:6.5mm 10mm 15mm 1fr 10mm}
 .slot>div{border-bottom:.25mm solid var(--sline);border-inline-start:.25mm solid var(--sline);padding:0 1.5mm;overflow:hidden;line-height:5mm;font-size:10pt}
 .slot>.h{background:var(--grey);font-size:9pt;font-weight:700;line-height:6.5mm;white-space:nowrap}
 .slot>.l{font-size:8.5pt;font-weight:700;border-inline-start:0;display:flex;align-items:center;line-height:4mm}
 .slot>.c{white-space:pre-line;font-size:9.5pt;background:linear-gradient(transparent 4.8mm,#999 4.8mm) 0 0/100% 5mm}
 .slot>:nth-last-child(-n+3){border-bottom:0}
 .slot>.c.r{border-bottom:0}
+.slot:last-child{margin-bottom:0}
 
 /* ===== دخول ===== */
 #login{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
