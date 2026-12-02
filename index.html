@@ -267,7 +267,10 @@ const now=new Date();
 $('d').innerHTML=Array.from({length:31},(_,i)=>opt(i+1,i+1)).join('');
 $('m').innerHTML=MONTHS.map((n,i)=>opt(i+1,n)).join('');
 $('y').innerHTML=[2026,2027,2028].map(y=>opt(y,y)).join('');
-$('d').value=now.getDate();$('m').value=now.getMonth()+1;$('y').value=now.getFullYear();
+const [sy,sm,sd]=(localStorage.getItem('rph_date')||'').split('-').map(Number);
+$('y').value=[2026,2027,2028].includes(sy)&&sm>=1&&sm<=12&&sd>=1&&sd<=31?sy:now.getFullYear();
+$('m').value=$('y').value==sy?sm:now.getMonth()+1;$('d').value=$('y').value==sy?sd:now.getDate();
+const saveDate=()=>localStorage.setItem('rph_date',`${$('y').value}-${$('m').value}-${$('d').value}`);
 
 function buildForm(){
  const sOpts='<option value="">—</option><option>القرآن</option>'+subs().map(x=>`<option>${esc(x)}</option>`).join('');
@@ -366,7 +369,7 @@ async function loadTopics(){
 
 $('f').addEventListener('input',e=>{
  const t=e.target;
- if(t.id==='d'||t.id==='m'||t.id==='y'||t.id==='ha'){syncDate();if(API&&t.id!=='ha')load(true)}
+ if(t.id==='d'||t.id==='m'||t.id==='y'||t.id==='ha'){saveDate();syncDate();if(API&&t.id!=='ha')load(true)}
  if(t.name==='ts'){const d=t.closest('[data-s]'),e=d.querySelector('[name=te]');if(!t.value)e.value='';else if(!e.value||TIMES.indexOf(e.value)<=TIMES.indexOf(t.value))e.value=TIMES[TIMES.indexOf(t.value)+1]}
  if(t.name==='sub')onSub(t.closest('[data-s]'));
  if(t.name==='topic'){const [n]=t.value.split('|');t.closest('.t').querySelector('[name=obj]').value=n?objFor(n):''}
@@ -399,7 +402,7 @@ function tab(t){document.body.dataset.tab=t;$('tab-form').setAttribute('aria-sel
 $('tab-form').onclick=()=>tab('form');$('tab-prev').onclick=()=>tab('prev');
 document.body.dataset.tab='form';
 $('bp').onclick=()=>print();
-$('today').onclick=()=>{const n=new Date();$('d').value=n.getDate();$('m').value=n.getMonth()+1;$('y').value=n.getFullYear();syncDate();render();if(API&&SES)load(true)};
+$('today').onclick=()=>{const n=new Date();$('d').value=n.getDate();$('m').value=n.getMonth()+1;$('y').value=n.getFullYear();saveDate();syncDate();render();if(API&&SES)load(true)};
 function start(){$l('who').textContent=SES?SES.email:'';loadTopics().then(()=>load(true))}
 if(!API)setStatus('مود لوار تالين (API بلوم دتتڤكن)');
 else if(SES)start();else showLogin();
