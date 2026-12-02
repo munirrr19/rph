@@ -70,6 +70,7 @@ button{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:7px;
 </div>
 
 <datalist id="dl-act"><option>عرض المعلم وشرحه مع مناقشة الطلاب</option><option>عصف ذهني وحوار</option><option>قراءة النص وتحليله</option><option>عمل جماعي في مجموعات</option><option>أسئلة وأجوبة (تقويم شفوي)</option><option>تلخيص الدرس على السبورة</option></datalist>
+<datalist id="dl-qact"></datalist>
 <datalist id="dl-ref"><option>أتقن الطلاب الموضوع</option><option>أتقن معظم الطلاب الموضوع</option><option>يحتاج بعض الطلاب إلى تقوية</option><option>يُعاد الدرس في الحصة القادمة</option></datalist>
 
 <script>const TOPICS=[
@@ -90,6 +91,20 @@ button{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:7px;
 const API='https://script.google.com/macros/s/AKfycbxFWjfxw0h8306th2NRCc9yOPCDP3NqW_u7_IYQn4MxE6O2gNM8Kvl1MS7Y-3ZcYk7V/exec';
 let SES=JSON.parse(localStorage.getItem('rph_ses')||'null'); // {token,email}
 // ======================================================================================
+// أنواع حصص القرآن: [النوع، الهدف، النشاط، الأثر] والأول هو الافتراضي
+const QTYPES=[
+["تسميع المقرر اليومي","أن يصحح الطالب قراءة المقرر بإتقان\nأن يقرأ قراءة جيدة","أن يسمّع الطالب المقرر أمام المعلم","أتقن الطلاب التسميع"],
+["مراجعة الحفظ الجديد","أن يراجع الطالب الحفظ الجديد","مراجعة جماعية وفردية أمام المعلم","أتقن معظم الطلاب"],
+["مراجعة الحفظ القديم","أن يراجع الطالب ما حفظه سابقًا بإتقان","مراجعة فردية وتبادل التسميع بين الطلاب","تذكّر الطلاب المحفوظ"],
+["تلقّي المقرر الجديد","أن يتلقى الطالب المقرر الجديد من المعلم\nأن يقرأه قراءة صحيحة","قراءة المعلم وترديد الطلاب خلفه","أتقن الطلاب القراءة"],
+["حفظ المقرر الجديد","أن يحفظ الطالب المقرر الجديد حفظًا متقنًا","تكرار الآيات جماعيًّا ثم فرديًّا","حفظ معظم الطلاب المقرر"],
+["تصحيح التلاوة","أن يصحح الطالب أخطاءه في التلاوة\nأن يقرأ قراءة مجوّدة","قراءة فردية مع تصويب المعلم","تحسّنت تلاوة الطلاب"],
+["تطبيق أحكام التجويد","أن يطبّق الطالب أحكام التجويد في المقرر\nأن يستخرج الأحكام من الآيات","استخراج الأحكام وتطبيقها على الآيات","أتقن معظم الطلاب التطبيق"],
+["مخارج الحروف وصفاتها","أن ينطق الطالب الحروف من مخارجها الصحيحة","نطق الحروف مع التدريب الفردي","أتقن الطلاب المخارج"],
+["الوقف والابتداء","أن يلتزم الطالب بالوقف والابتداء الصحيحين","قراءة النص مع بيان مواضع الوقف","التزم الطلاب بمواضع الوقف"],
+["تسميع جماعي","أن يسمّع الطالب المقرر بثقة\nأن يتقن قراءته","تسميع الطلاب بالتناوب في مجموعات","أتقن الطلاب التسميع"],
+["اختبار الحفظ","أن يختبر الطالب مستوى حفظه","اختبار شفوي فردي أمام المعلم","نجح معظم الطلاب في الاختبار"],
+["تلاوة وتدبّر","أن يتدبر الطالب معاني الآيات المقررة","تلاوة الآيات ثم بيان معانيها بإيجاز","فهم الطلاب معاني الآيات"]];
 const MONTHS=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const $=id=>document.getElementById(id);
 const dots='..........';
@@ -104,6 +119,7 @@ function topicOpts(sub){
 const CLS=['١ تجويدي','٢ تجويدي','١ عالية','٢ عالية','٣ عالية','تمهيدي شبرا'].flatMap(k=>['١','٢'].map(n=>`${k} ${n}`));
 const TIMES=['7:30','8:30','9:00','9:30','10:00','10:30','11:00','11:30','12:00','12:30','1:00','1:30','2:00','2:30'];
 const clsOpts='<option value="">—</option>'+CLS.map(x=>opt(x,x)).join(''),timeOpts='<option value="">—</option>'+TIMES.map(x=>opt(x,x)).join('');
+$('dl-qact').innerHTML=QTYPES.map(x=>`<option>${x[2]}</option>`).join('');
 $('wk').innerHTML='<option value="">—</option>'+Array.from({length:52},(_,i)=>opt(i+1,i+1)).join('');
 const setStatus=t=>$('st').textContent=t;
 
@@ -122,8 +138,10 @@ function buildForm(){
  <label>مات ڤلاجرن</label><select name="sub">${sOpts}</select>
  <label>تيڠكتن</label><select name="cls">${clsOpts}</select>
  <label>ماس (من – إلى)</label><div class="row"><select name="ts">${timeOpts}</select><select name="te">${timeOpts}</select></div>
- <div class="q" hidden><label>النوع</label><select name="qt"><option>تسميع المقرر اليومي</option><option>مراجعة الحفظ الجديد</option></select>
- <label>رقم الصفحة (المصحف)</label><select name="qp"><option value="">—</option>${Array.from({length:604},(_,i)=>opt(i+1,i+1)).join('')}</select></div>
+ <div class="q" hidden><label>النوع</label><select name="qt">${QTYPES.map(x=>`<option>${x[0]}</option>`).join('')}</select>
+ <label>رقم الصفحة (المصحف)</label><select name="qp"><option value="">—</option>${Array.from({length:604},(_,i)=>opt(i+1,i+1)).join('')}</select>
+ <label>النشاط (اختياري)</label><input name="qa" list="dl-qact">
+ <label>الأثر (اختياري)</label><input name="qr" list="dl-ref"></div>
  <div class="t" hidden><label>توبيك</label><select name="topic">${t0}</select>
  <label>اوبجيكتيف</label><textarea name="obj"></textarea>
  <label>اكتيۏيتي / ستراتيجي</label><input name="act" list="dl-act">
@@ -144,11 +162,8 @@ function col(div){
  const g=n=>div.querySelector(`[name=${n}]`);
  const sub=g('sub').value,base={sub,cls:g('cls').value,time:g('ts').value?(g('te').value?`${g('ts').value} – ${g('te').value}`:g('ts').value):''};
  if(!sub)return{...base,topic:'',obj:'',act:'',ref:''};
- if(sub==='القرآن'){const p=g('qp').value,rev=g('qt').value.startsWith('مراجعة');
-  return{...base,topic:rev?'مراجعة الحفظ الجديد'+(p?` (ص ${p})`:''):`تسميع المقرر اليومي${p?' '+p:''}`,
-   obj:rev?'أن يراجع الطالب الحفظ الجديد':'أن يصحح الطالب قراءة المقرر بإتقان\nأن يقرأ قراءة جيدة',
-   act:rev?'مراجعة جماعية وفردية أمام المعلم':'أن يسمّع الطالب المقرر أمام المعلم',
-   ref:rev?'أتقن معظم الطلاب':'أتقن الطلاب التسميع'}}
+ if(sub==='القرآن'){const p=g('qp').value,T=QTYPES.find(x=>x[0]===g('qt').value)||QTYPES[0];
+  return{...base,topic:T===QTYPES[0]?`${T[0]}${p?' '+p:''}`:`${T[0]}${p?` (ص ${p})`:''}`,obj:T[1],act:g('qa').value||T[2],ref:g('qr').value||T[3]}}
  const [t,p]=g('topic').value.split('|');
  return{...base,topic:t?(p?`${t} (الكتاب ص ${p})`:t):'',obj:g('obj').value,act:g('act').value,ref:g('ref').value}
 }
@@ -173,7 +188,7 @@ function render(){
 
 // ===== حفظ / تحميل (Google Sheets عبر Apps Script) =====
 const dateKey=()=>`${$('y').value}-${$('m').value}-${$('d').value}`;
-const NAMES=['sub','cls','ts','te','qt','qp','topic','obj','act','ref'];
+const NAMES=['sub','cls','ts','te','qt','qp','qa','qr','topic','obj','act','ref'];
 function getState(){
  return{wk:$('wk').value,hj:$('hj').value,cols:[...document.querySelectorAll('[data-s]')].map(div=>Object.fromEntries(NAMES.map(n=>[n,div.querySelector(`[name=${n}]`).value])))};
 }
